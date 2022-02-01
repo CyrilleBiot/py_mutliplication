@@ -128,7 +128,10 @@ class xGtk(Gtk.Window):
         self.widgets_accueil('show')
 
     def reinitialiser(self, btn):
-        pass
+        win = xGtk()
+        win.move(50, 50)
+        win.connect("destroy", Gtk.main_quit)
+        Gtk.main()
 
 
     def on_button_toggled(self, button, name):
