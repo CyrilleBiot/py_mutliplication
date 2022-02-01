@@ -16,12 +16,14 @@ class xGtk(Gtk.Window):
         self.facteur2 = (1, 10)
         self.list = []
         self.tablesNiveau = 0
+        self.contrainteTemps = 0
+        self.contrainteTempsDuree = 60
 
         # Creation fenetre
         Gtk.Window.__init__(self, title="Tables de multiplication")
-        self.set_default_size(500, 500)
+        self.set_default_size(400, 200)
         self.set_border_width(10)
-        self.set_resizable(True)
+        self.set_resizable(False)
         #self.set_icon_from_file("apropos.png")
         self.set_border_width(10)
 
@@ -54,11 +56,11 @@ class xGtk(Gtk.Window):
         # Button suivant
         self.btnSuivant = Gtk.Button("Suivant")
 
-        # Button Commencer Jeux
-        self.btnCommencer = Gtk.Button("GO")
-
         # Label Score
         self.labelScore = Gtk.Label(label="Score")
+
+        # Button Reinitialiser
+        self.btnInit = Gtk.Button(label="Accueil")
 
 
         # Btn Tables
@@ -86,10 +88,22 @@ class xGtk(Gtk.Window):
         self.btnToutesTables.connect('clicked', self.select_tables)
         self.grid.attach(self.btnToutesTables,0,3,3,1)
 
+        self.grid.attach(self.btnInit, 0, 5, 3, 1)
 
+        # Contrainte de temps
+        self.btnCheckTemps = Gtk.CheckButton(label="Contrainte temps")
+        self.btnCheckTemps.connect("toggled", self.on_button_toggled, "0")
 
-        self.grid.attach(self.btnCommencer,0,4,1,1)
+        self.button1 = Gtk.RadioButton.new_with_label_from_widget(None, "Cool (6 sec.)")
+        self.button1.connect("toggled", self.on_button_toggled, "60")
 
+        self.button2 = Gtk.RadioButton.new_from_widget(self.button1)
+        self.button2.set_label("Normal (4 sec.)")
+        self.button2.connect("toggled", self.on_button_toggled, "40")
+
+        self.button3 = Gtk.RadioButton.new_from_widget(self.button1)
+        self.button3.set_label("Fais moi mal (2 sec.)")
+        self.button3.connect("toggled", self.on_button_toggled, "20")
 
 
         # Attache sur le GRID JEU
@@ -98,15 +112,51 @@ class xGtk(Gtk.Window):
         self.grid.attach(self.entryResultat,0,1,1,1)
         self.grid.attach(self.btnSuivant,1,1,1,1)
         self.grid.attach(self.labelScore, 0,3,1,2)
+        self.grid.attach(self.btnCheckTemps, 5, 0, 1, 1)
+        self.grid.attach(self.button1,5,1,1,1)
+        self.grid.attach(self.button2,5,2,1,1)
+        self.grid.attach(self.button3,5,3,1,1)
+
+
 
         # Les callabcks
-        self.btnCommencer.connect("clicked",self.commencer_jeux)
         self.btnSuivant.connect("clicked", self.suivant)
+        self.btnInit.connect('clicked', self.reinitialiser)
 
         self.add(self.grid)
         self.show_all()
         self.widgets_accueil('show')
 
+    def reinitialiser(self, btn):
+        pass
+
+
+    def on_button_toggled(self, button, name):
+        if button.get_active():
+            state = "on"
+        else:
+            state = "off"
+        print("Button", name, "was turned", state)
+
+        if self.btnCheckTemps.get_active():
+            print("Contrainte temps")
+            self.contrainteTemps = 1;
+            self.button1.show()
+            self.button2.show()
+            self.button3.show()
+            if self.button1.get_active():
+                self.contrainteTempsDuree = 60
+            else:
+                self.contrainteTempsDuree = int(name)
+
+            print("Dureeé : ", self.contrainteTempsDuree)
+
+        else:
+            print("Pas de contrainte")
+            self.contrainteTemps = 0;
+            self.button1.hide()
+            self.button2.hide()
+            self.button3.hide()
 
     def select_tables(self, btn):
         if str(btn.get_label()) in '123456789':
@@ -129,21 +179,30 @@ class xGtk(Gtk.Window):
             self.image.hide()
             self.lblProduit.hide()
             self.entryResultat.hide()
-            self.btnCommencer.show()
             self.labelScore.hide()
             self.btnSuivant.hide()
-            #self.progressbar.hide()
+            for i in range(1, 10):
+                self.btnTables[i].show()
+            self.btnToutesTables.show()
+            self.btnCheckTemps.show()
+            # Efface le temps
+            self.button1.hide()
+            self.button2.hide()
+            self.button3.hide()
+
         else:
             self.image.show()
             self.lblProduit.show()
             self.entryResultat.show()
             self.labelScore.show()
             self.btnSuivant.show()
-            #self.progressbar.show()
-            self.btnCommencer.hide()
             for i in range(1,10):
                 self.btnTables[i].hide()
             self.btnToutesTables.hide()
+            self.btnCheckTemps.hide()
+            self.button1.hide()
+            self.button2.hide()
+            self.button3.hide()
 
     def on_key_press_event(self, widget, event):
         # DEBUG
@@ -157,6 +216,7 @@ class xGtk(Gtk.Window):
 
     def suivant(self, btn):
 
+
         if self.tour < 10:
 
 
@@ -168,8 +228,9 @@ class xGtk(Gtk.Window):
             else:
                 pass
 
-            # Réinitialise la progressbar
-            self.progressbar.set_fraction(0)
+            if self.contrainteTemps == 1:
+                # Réinitialise la progressbar
+                self.progressbar.set_fraction(0)
 
             self.tour += 1
             print(self.score , " sur " , self.tour)
@@ -216,17 +277,19 @@ class xGtk(Gtk.Window):
         self.entryResultat.set_text('')
         self.entryResultat.grab_focus()
 
-        # Pour le Timer
-        self.Timeout = 50
-        self.timeout_id = GLib.timeout_add(self.Timeout, self.on_timeout, None)
 
-        # ------ Progress Barr
-        self.progressbar = Gtk.ProgressBar()
-        self.grid.attach(self.progressbar, 0, 2, 2, 1)
-        self.progressbar.show()
+        if self.contrainteTemps == 1:
+            # Pour le Timer
+            self.Timeout = self.contrainteTempsDuree
+            self.timeout_id = GLib.timeout_add(self.Timeout, self.on_timeout, None)
 
-        # ------ Start
-        self.progressbar.set_fraction(0)
+            # ------ Progress Barr
+            self.progressbar = Gtk.ProgressBar()
+            self.grid.attach(self.progressbar, 0, 2, 2, 1)
+            self.progressbar.show()
+
+            # ------ Start
+            self.progressbar.set_fraction(0)
 
 
 
