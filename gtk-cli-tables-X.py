@@ -91,10 +91,13 @@ class xGtk(Gtk.Window):
         self.widgets_accueil('show')
 
     def on_timeout(self, user_data):
-        new_value = self.progressbar.get_fraction() + 0.01
-        if new_value > 1:
-            new_value = 0
-        self.progressbar.set_fraction(new_value)
+        self.new_value = self.progressbar.get_fraction() + 0.01
+        if self.new_value > 1:
+            self.entryResultat.set_text('0')
+            self.suivant(self)
+            self.new_value = 0
+        self.progressbar.set_fraction(self.new_value)
+        print(self.new_value)
         return True
 
 
@@ -131,6 +134,7 @@ class xGtk(Gtk.Window):
 
         if self.tour < 10:
 
+
             self.resultat = int(self.list[self.tour][0]) * int(self.list[self.tour][1])
             print(self.resultat)
 
@@ -147,6 +151,8 @@ class xGtk(Gtk.Window):
             self.update_image(self.list[self.tour][0], self.list[self.tour][1])
             self.update_label()
             self.entryResultat.grab_focus()
+
+
 
         else:
             print("partie finie")
