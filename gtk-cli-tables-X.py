@@ -3,7 +3,7 @@
 
 import gi
 gi.require_version("Gtk", "3.0")
-from gi.repository import Gtk, GdkPixbuf, Gdk, Pango
+from gi.repository import Gtk, GdkPixbuf, Gdk, GLib
 import random
 from PIL import Image, ImageDraw
 
@@ -17,6 +17,10 @@ class xGtk(Gtk.Window):
         self.facteur1  = (1, 10)
         self.facteur2 = (1, 10)
         self.list = []
+
+
+        self.Timeout = 50
+        self.timeout_id = GLib.timeout_add(self.Timeout, self.on_timeout, None)
 
         # Creation fenetre
         Gtk.Window.__init__(self, title="Tables de multiplication")
@@ -69,6 +73,15 @@ class xGtk(Gtk.Window):
         self.grid.attach(self.btnCommencer,0,2,1,1)
         self.grid.attach(self.labelScore, 0,3,1,1)
 
+
+        # ------ Progress Barr
+        self.progressbar = Gtk.ProgressBar()
+        self.grid.attach(self.progressbar, 0, 5, 2, 1)
+
+
+        # ------ Start
+
+
         # Les callabcks
         self.btnCommencer.connect("clicked",self.commencer_jeux)
         self.btnSuivant.connect("clicked", self.suivant)
@@ -76,6 +89,13 @@ class xGtk(Gtk.Window):
         self.add(self.grid)
         self.show_all()
         self.widgets_accueil('show')
+
+    def on_timeout(self, user_data):
+        new_value = self.progressbar.get_fraction() + 0.01
+        if new_value > 1:
+            new_value = 0
+        self.progressbar.set_fraction(new_value)
+        return True
 
 
     def widgets_accueil (self, state):
@@ -86,12 +106,14 @@ class xGtk(Gtk.Window):
             self.btnCommencer.show()
             self.labelScore.hide()
             self.btnSuivant.hide()
+            self.progressbar.hide()
         else:
             self.image.show()
             self.lblProduit.show()
             self.entryResultat.show()
             self.labelScore.show()
-            self.btnSuivant.hide()
+            self.btnSuivant.show()
+            self.progressbar.show()
             self.btnCommencer.hide()
 
 
@@ -159,6 +181,9 @@ class xGtk(Gtk.Window):
         # Initialisation de la zone de saisie
         self.entryResultat.set_text('')
         self.entryResultat.grab_focus()
+
+
+        self.progressbar.set_fraction(0)
 
 
     def creer_image(self, f1, f2)  :
