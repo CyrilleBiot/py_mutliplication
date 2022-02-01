@@ -26,6 +26,9 @@ class xGtk(Gtk.Window):
         #self.set_icon_from_file("apropos.png")
         self.set_border_width(10)
 
+        # Pour la capture de la touche <ENTRER>
+        self.connect("key-press-event",self.on_key_press_event)
+
         # Creation GRIB
         self.grid = Gtk.Grid()
         self.grid.set_column_homogeneous(False)
@@ -55,6 +58,8 @@ class xGtk(Gtk.Window):
         # Button Commencer Jeux
         self.btnCommencer = Gtk.Button("GO")
 
+        # Label Score
+        self.labelScore = Gtk.Label(label="Score")
 
         # Attache sur le GRID
         self.grid.attach(self.image,0,0,1,1)
@@ -62,17 +67,43 @@ class xGtk(Gtk.Window):
         self.grid.attach(self.entryResultat,0,1,1,1)
         self.grid.attach(self.btnSuivant,1,1,1,1)
         self.grid.attach(self.btnCommencer,0,2,1,1)
+        self.grid.attach(self.labelScore, 0,3,1,1)
 
         # Les callabcks
         self.btnCommencer.connect("clicked",self.commencer_jeux)
         self.btnSuivant.connect("clicked", self.suivant)
 
         self.add(self.grid)
-
         self.show_all()
+        self.widgets_accueil('show')
 
 
+    def widgets_accueil (self, state):
+        if state == 'show':
+            self.image.hide()
+            self.lblProduit.hide()
+            self.entryResultat.hide()
+            self.btnCommencer.show()
+            self.labelScore.hide()
+            self.btnSuivant.hide()
+        else:
+            self.image.show()
+            self.lblProduit.show()
+            self.entryResultat.show()
+            self.labelScore.show()
+            self.btnSuivant.hide()
+            self.btnCommencer.hide()
 
+
+    def on_key_press_event(self, widget, event):
+        # DEBUG
+        print("Key press on widget: ", widget)
+        print("          Modifiers: ", event.state)
+        print("      Key val, name: ", event.keyval, Gdk.keyval_name(event.keyval))
+
+        # Si <ENTER> <RETURN> on simule le button SUIVANT
+        if Gdk.keyval_name(event.keyval) == "Return":
+            self.suivant(self)
 
     def suivant(self, btn):
 
@@ -85,10 +116,11 @@ class xGtk(Gtk.Window):
                 self.score += 1
             else:
                 pass
-            print(self.score , " sur " , self.tour + 1)
 
             self.tour += 1
+            print(self.score , " sur " , self.tour)
 
+            self.labelScore.set_text('Score : ' + str(self.score) +  ' sur ' + str(self.tour))
             self.entryResultat.set_text("")
             self.update_image(self.list[self.tour][0], self.list[self.tour][1])
             self.update_label()
@@ -107,6 +139,7 @@ class xGtk(Gtk.Window):
 
 
     def commencer_jeux(self, btn):
+        self.widgets_accueil("hide")
 
         # Création d'une série de 10 X
         for i in range(10):
@@ -122,6 +155,10 @@ class xGtk(Gtk.Window):
         # Nouvelle image
         self.update_label()
         self.update_image(self.list[self.tour][0], self.list[self.tour][1])
+
+        # Initialisation de la zone de saisie
+        self.entryResultat.set_text('')
+        self.entryResultat.grab_focus()
 
 
     def creer_image(self, f1, f2)  :
