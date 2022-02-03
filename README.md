@@ -5,6 +5,7 @@ Essai de développement d'utilitaires pédagogiques pour l'apprentissage des tab
 
 # Screenshoot
 ![screenshoot](./screenshoot1.png)
+![screenshoot](./screenshoot2.png)
 
 Pour la version GTK
 
