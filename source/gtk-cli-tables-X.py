@@ -400,7 +400,7 @@ class xGtk(Gtk.Window):
 
     def gtk_style(self):
         style_provider = Gtk.CssProvider()
-        style_provider.load_from_path('style.css')
+        style_provider.load_from_path(self.dirBase + 'style.css')
 
         Gtk.StyleContext.add_provider_for_screen(
             Gdk.Screen.get_default(),
@@ -433,7 +433,7 @@ class xGtk(Gtk.Window):
         self.dialog.set_name("Gtk.AboutDialog")
         self.dialog.set_version(version)
         self.dialog.set_copyright("(C) 2022 Cyrille BIOT")
-        self.dialog.set_comments("encoder-mots.py.\n\n" \
+        self.dialog.set_comments("gtk-cli-tables-X.py.\n\n" \
                                  "[" + dateGtKBox + "]")
         self.dialog.set_license("GNU General Public License (GPL), version 3.\n"
                                 "This program is free software: you can redistribute it and/or modify\n"
