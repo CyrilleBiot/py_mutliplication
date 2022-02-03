@@ -10,8 +10,10 @@ Pour la version GTK
 
 # Dépendances DEBIAN
 
-```python3-gi
-python3-pil```
+```
+python3-gi
+python3-pil
+```
 
 
 ## Installation
